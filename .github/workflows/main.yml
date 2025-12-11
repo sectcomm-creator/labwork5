@@ -1,0 +1,36 @@
+name: Unit Tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.8", "3.9", "3.10"]
+    
+    runs-on: ${{ matrix.os }}
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Display environment info
+      run: |
+        echo "OS: ${{ runner.os }}"
+        echo "Python: ${{ matrix.python-version }}"
+        python --version
+    
+    - name: Run unit tests
+      run: |
+        echo "Running tests from single test.py file..."
+        python test.py
+    
+    - name: Check test results
+      if: always()
+      run: |
+        echo "Tests completed on ${{ runner.os }} with Python ${{ matrix.python-version }}"
